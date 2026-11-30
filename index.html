@@ -106,6 +106,12 @@ input{border:3px solid #2b2250;background:#fff;color:#2a2250;padding:4px;border-
 .bub .tx.one{white-space:nowrap;min-height:1.5em;line-height:1.5;padding:0}
 .bub:has(.tx.one){padding:0 4px 2px}
 .sg{height:min(32vh,130px);width:auto;margin-bottom:6px;image-rendering:pixelated}
+
+/* v8 */
+.bub.thin{border-width:calc(7px*var(--s))!important;border-image-width:calc(7px*var(--s))!important}
+.langs{top:16px!important;right:max(36px,calc(env(safe-area-inset-right) + 24px))!important}
+.ttl{font-size:13vh!important}
+.fg.tc{padding-top:8%!important}
 </style></head><body>
 <div id="w"><canvas id="c" width="960" height="540"></canvas><div id="ctl"><div id="stick"><div id="knob"></div></div><button id="jb"><svg viewBox="0 0 24 24"><path d="M12 3L21 13H15V21H9V13H3Z" fill="#fff"/></svg></button></div><div id="ov" class="ov"></div><button id="snd"></button></div>
 <div id="rot"><div style="font-size:48px;display:inline-block;transform:rotate(90deg)">📱</div><br>폰을 가로로 돌려줘!<br>スマホを横向きにしてね<br>请横屏游玩<br>Please rotate your phone</div><div id="err"></div>
@@ -115,7 +121,7 @@ const VIDEOS=['v1.mp4','v2.mp4','v3.mp4','v4.mp4','v5.mp4'];
 const BGM_SRC='bgm.mp3';
 // 배경 이미지: 이 이름으로 index.html 옆에 넣으면 자동 적용 (없으면 기본 배경)
 const bgF=(n,a,b)=>"url("+n+".png) center/contain no-repeat,linear-gradient("+a+","+b+")";
-const BG={title:"#b9d3fb url(bg_title_p.jpg)",select:"url(bg_select.jpg) center/cover no-repeat,linear-gradient(#5ab0e8,#bfe8ff)",howto:'#3b4a7c',story:'#ffffff',loading:"#dfe3e8 url(bg_loading_p.jpg)",end:"#4aaeff url(bg_end_p.jpg)"};
+const BG={title:"#b9d3fb url(bg_title_p.jpg)",select:"url(bg_select.jpg) center/cover no-repeat,linear-gradient(#5ab0e8,#bfe8ff)",howto:'#3b4a7c',story:'#bfe3f7',loading:"#dfe3e8 url(bg_loading_p.jpg)",end:"#4aaeff url(bg_end_p.jpg)"};
 const TBG=BG.select;
 const $=id=>document.getElementById(id);
 const cv=$('c'),g=cv.getContext('2d');let VW=480,SL=0,SR=0;
@@ -231,9 +237,9 @@ addEventListener('error',e=>{$('err').textContent='오류: '+e.message+' '+(e.fi
 let PVC=null,PVX=null;
 function ov(html,bg){PVC=null;const o=$('ov');o.onclick=null;o.style.transition='';o.style.display='flex';o.style.background=bg||'#000d';o.style.opacity=1;const mm=/url\(([^)]+)\)/.exec(bg||'');o.innerHTML=(mm?'<div class="bgb" style="background-image:url('+mm[1]+')"></div><div class="bgm" style="background-image:url('+mm[1]+')"></div>':'')+html;return o}
 function init(){P=[0,1].map(i=>({id:i,n:i?'yushi':'sakuya',x:150+i*40,y:GY,vy:0,fl:0,mvT:0}))}
-let bgOn=false,inVid=false;bgm.preload='auto';
+let bgOn=true,inVid=false;bgm.preload='auto';
 const gp=()=>bgm.play().catch(()=>{});
-addEventListener('pointerdown',()=>{if(bgOn&&!inVid&&bgm.paused)gp()},true);
+const kick=()=>{if(bgOn&&!inVid&&bgm.paused)gp()};['pointerdown','pointerup','touchend','click','keydown'].forEach(e=>addEventListener(e,kick,true));gp();
 function ovv(vs,html,cls,loop,bg){const o=ov('<video class="bgv" src="'+vs+'" poster="'+vs.replace('.mp4','_p.jpg')+'" autoplay muted '+(loop?'loop ':'')+'playsinline webkit-playsinline preload="auto"></video><div class="fg '+(cls||'')+'">'+html+'</div>',bg);const v=o.querySelector('video');v.muted=true;v.controls=false;v.onerror=()=>{};const go=()=>{if(v.paused){const p=v.play();p&&p.catch&&p.catch(()=>{})}};go();['loadedmetadata','loadeddata','canplay'].forEach(e=>v.addEventListener(e,go));let n=0;const iv=setInterval(()=>{if(!v.isConnected||++n>20||!v.paused)clearInterval(iv);else go()},300);const t=()=>{go();removeEventListener('touchstart',t);removeEventListener('pointerdown',t)};addEventListener('touchstart',t,{passive:true});addEventListener('pointerdown',t);return o}
 function title(){const o=ovv('bg_title.mp4','<div class="logo ttl">'+L('name')+'</div><button class="stx" id="st">'+L('start')+'</button>','tc',1,BG.title);
  o.insertAdjacentHTML('beforeend','<div class="langs">'+[['ko','한국어'],['ja','日本語'],['zh','中文'],['en','EN']].map(([k,n])=>'<button data-l="'+k+'"'+(k==lang?' class="on"':'')+'>'+n+'</button>').join('')+'</div>');
@@ -247,7 +253,7 @@ const FRI=IMG('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAC8AAAA3CAYAAACcohN
 let DEMO=false,DEMOI=0,DEMOT=0,PVK=0,PVJ=0;const DEMOM=[0,1,2,3,0],PB=24;
 const DP=[{n:'sakuya',id:0,x:150,y:GY,fl:0,mvT:0},{n:'yushi',id:1,x:114,y:GY,fl:0,mvT:0}];
 function stp0(){stPrev=0;stT=[-99,-99,-99]}
-function fitTx(el,text){el.style.fontSize='';el.textContent=text;let f=16,n=0;el.style.fontSize=f+'px';while(el.scrollWidth>el.clientWidth+1&&f>8&&n++<30){f-=.5;el.style.fontSize=f+'px'}el.textContent=''}
+function fitTx(el,text,f0){el.style.fontSize='';el.textContent=text;let f=f0||16,n=0;el.style.fontSize=f+'px';while(el.scrollWidth>el.clientWidth+1&&f>8&&n++<30){f-=.5;el.style.fontSize=f+'px'}el.textContent=''}
 function initPv(){const c=$('pv');if(!c)return;c.width=VW*2+PB*2;c.height=540+PB*2;c.style.setProperty('--ar',c.width/c.height);c.style.aspectRatio=c.width+'/'+c.height;PVC=c;PVX=c.getContext('2d');PVX.imageSmoothingEnabled=false}
 function pvFrame(x,W,H){if(!FRI.naturalWidth)return;const S=4,d=(sx,sy,sw,sh,dx,dy,dw,dh)=>x.drawImage(FRI,sx,sy,sw,sh,dx,dy,dw||sw*S,dh||sh*S);
  x.save();
@@ -272,9 +278,9 @@ function drawDemo(){const sv=[P,cam,sc,ev,score,M,mt,msg],m=DEMOM[DEMOI]||0,tt=t
  else{const u=tt%7.5;a.x=70+u*58;a.fl=0;a.mvT=1;b.x=a.x-36;b.fl=0;b.mvT=1;let n=0;drawStreet();for(let i=0;i<10;i++){const cx=130+i*38;if(a.x>=cx)n++;else coinI(cx-9,GY-50+Math.sin(t*5+i)*2,18,cf(i))}score=n;players();hud()}
  P=sv[0];cam=sv[1];sc=sv[2];ev=sv[3];score=sv[4];M=sv[5];mt=sv[6];msg=sv[7]}
 function textSeq(lines,fin,bg,pics,pv){let li=0,ci=0,tm,at;
- const o=ov((pv?'<canvas class="pv" id="pv"></canvas>':'')+(pics?'<img class="sg" src="story.gif">':'')+'<div class="bub"><div id="tx" class="tx'+(pv?' one':'')+'"></div><span class="nx">▼</span></div><div class="mini"><button id="au">'+L('auto')+'</button><button id="sk">'+L('skip')+'</button></div>',bg||'#10143aee');const tx=$('tx'),au=$('au');if(pv){initPv();DEMO=true}
+ const o=ov((pv?'<canvas class="pv" id="pv"></canvas>':'')+(pics?'<img class="sg" src="story.png">':'')+'<div class="bub'+(pv?'':' thin')+'"><div id="tx" class="tx one"></div><span class="nx">▼</span></div><div class="mini"><button id="au">'+L('auto')+'</button><button id="sk">'+L('skip')+'</button></div>',bg||'#10143aee');const tx=$('tx'),au=$('au');if(pv){initPv();DEMO=true}
  const stop=()=>{clearInterval(tm);clearTimeout(at)},fn=()=>{stop();o.onclick=null;DEMO=false;stp0();fin()},nxt=()=>{stop();li++;li>=lines.length?fn():type()};
- const type=()=>{stop();ci=0;if(pv){DEMOI=li;DEMOT=t;fitTx(tx,lines[li])}tx.textContent='';tm=setInterval(()=>{tx.textContent=lines[li].slice(0,++ci);if(ci>=lines[li].length){clearInterval(tm);if(auto)at=setTimeout(nxt,1700)}},55)};
+ const type=()=>{stop();ci=0;if(pv){DEMOI=li;DEMOT=t}fitTx(tx,lines[li],pv?16:20);tx.textContent='';tm=setInterval(()=>{tx.textContent=lines[li].slice(0,++ci);if(ci>=lines[li].length){clearInterval(tm);if(auto)at=setTimeout(nxt,1700)}},55)};
  au.classList.toggle('on',!!auto);
  au.onclick=e=>{e.stopPropagation();auto=auto?0:1;au.classList.toggle('on',!!auto);clearTimeout(at);if(auto&&ci>=lines[li].length)at=setTimeout(nxt,900)};
  $('sk').onclick=e=>{e.stopPropagation();fn()};
